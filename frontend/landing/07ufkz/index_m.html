@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>数据中台系统｜苏柏亚</title>
+<meta name="keywords" content="数据中台,数据采集,数据加工,数据利用,联营对账,经营看板,数据服务,智能问数,脱敏分级,质量监控,智能体">
+<meta name="description" content="不换上游只读抽取，联营对账从 T+30 压到 T+3：数据采集、数据加工、数据利用三个子系统一条链，九个智能体接手九段，两份源码一次交付。">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: rgba(26,92,255,.12); }
+html, body { overflow-x: hidden; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #22304A; background: #F6F9FF; padding-bottom: 58px; font-size: 14px; line-height: 1.6; }
+a { color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+:root { --brand: #1A5CFF; --ink: #0F172A; --muted: #5A6C8C; }
+
+/* ---------------- 顶栏 52px ---------------- */
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: 52px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+  background: linear-gradient(90deg, rgba(22,82,240,.96), rgba(123,63,242,.94));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; }
+.m-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px;
+  padding: 0 4px; text-decoration: none; color: #fff; }
+.m-brand .brand-mark { width: 28px; height: 28px; border-radius: 8px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1A5CFF, #00D4FF); }
+.m-brand .brand-mark svg { display: block; }
+.m-brand b { font-size: 15px; font-weight: 600; letter-spacing: .5px; }
+#navBtn { width: 36px; height: 36px; min-width: 44px; min-height: 44px; margin-right: -6px;
+  border: 0; background: rgba(255,255,255,.16); border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; }
+#navBtn span, #navBtn span::before, #navBtn span::after { display: block; width: 18px; height: 2px;
+  background: #fff; border-radius: 2px; position: relative; }
+#navBtn span::before, #navBtn span::after { content: ""; position: absolute; left: 0; }
+#navBtn span::before { top: -6px; }
+#navBtn span::after { top: 6px; }
+
+/* ---------------- 抽屉 ---------------- */
+.drawer-mask { position: fixed; inset: 0; z-index: 900; background: rgba(8,18,38,.42); }
+.drawer-mask[hidden] { display: none; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000; width: 80%; max-width: 360px;
+  padding: 0; display: flex; flex-direction: column; background: #fff;
+  box-shadow: -14px 0 40px rgba(10,31,68,.18);
+  transform: translateX(102%); transition: transform .24s ease; }
+.drawer.menu { width: 78%; }
+.drawer.open { transform: translateX(0); }
+.drawer-head { flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 14px 10px; font-size: 15px; font-weight: 600; color: #1B2A44;
+  border-bottom: 1px solid #EEF2F9; }
+.drawer-head .drawer-x { width: 44px; height: 44px; margin: -8px -8px -8px 0; padding: 0; border: 0;
+  background: none; color: #93A2B8; font-size: 20px; line-height: 1; }
+.m-drawer-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; }
+.m-nav-item { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px;
+  min-height: 44px; font-size: 14.5px; color: #1B2A44; text-decoration: none; background: #fff;
+  border-bottom: 1px solid #F1F5FB; }
+.m-nav-item:active { background: #F3F7FF; }
+.m-group > .m-nav-item { font-weight: 600; cursor: pointer; }
+.m-nav-item .arr { font-size: 11px; color: #93A2B8; transition: transform .2s; display: inline-block; }
+.m-group.open > .m-nav-item .arr { transform: rotate(180deg); color: #1A5CFF; }
+.m-drawer-body .m-sub { background: #F7FAFF; border-bottom: 1px solid #EEF2F9; }
+.m-drawer-body .m-sub[hidden] { display: none; }
+.m-sub-title { padding: 10px 16px 2px; font-size: 11.5px; color: #93A2B8; }
+.m-drawer-body .m-sub a { display: block; padding: 10px 16px 10px 26px; min-height: 40px;
+  font-size: 13.5px; color: #41536F; text-decoration: none; border-bottom: 1px dashed #E6EEFA; }
+.m-drawer-body .m-sub a:last-child { border-bottom: 0; }
+.m-drawer-body .m-sub a:active { background: #E6F0FF; }
+.m-sub-scroll { max-height: 250px; overflow-y: auto; scrollbar-width: thin; }
+.m-drawer-foot { flex: none; padding: 12px 16px; border-top: 1px solid #F1F5FB; }
+.m-pc-link { display: block; text-align: center; font-size: 13px; color: #1A5CFF;
+  text-decoration: none; padding: 8px 0; min-height: 44px; }
+
+/* ---------------- HERO 竖排 ---------------- */
+.m-hero { padding: 66px 16px 18px;
+  background: radial-gradient(80% 55% at 12% 0%, rgba(22,82,240,.18), transparent 60%),
+    radial-gradient(70% 50% at 92% 12%, rgba(123,63,242,.16), transparent 62%),
+    linear-gradient(165deg, #eef5ff, #f8fbff 46%, #eef3ff); }
+.m-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  background: rgba(26,92,255,.1); border: 1px solid rgba(26,92,255,.28);
+  color: #1652F0; font-size: 12px; font-weight: 600; }
+.m-hero h1 { margin: 10px 0 6px; font-size: 26px; line-height: 1.3; font-weight: 800;
+  background: linear-gradient(90deg, #1652f0, #7b3ff2, #00b6d8);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.m-hero .m-slogan { margin: 0; font-size: 15px; font-weight: 600; color: #16294A; }
+.m-hero .m-triple { margin: 8px 0 0; font-size: 13px; color: #1A5CFF; font-weight: 600; letter-spacing: 1px; }
+.m-type { margin: 10px 0 0; min-height: 22px; font-size: 13px; color: #5A6C8C; }
+.m-type .cursor { color: #7b3ff2; font-weight: 700; }
+.m-hero-btns { display: flex; gap: 10px; margin: 14px 0 0; }
+.m-hero-btns a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 48px; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  text-decoration: none; }
+.btn-gitee { background: #1A5CFF; color: #fff; box-shadow: 0 10px 24px rgba(26,92,255,.28); }
+.btn-github { background: #fff; color: #1A5CFF; border: 1px solid #C9DBFF; }
+.m-hero .m-desc { margin: 12px 0 0; font-size: 12.5px; color: #6E7FA0; }
+
+/* ---------------- 六卡 ---------------- */
+.m-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 4px;
+  background: linear-gradient(165deg, #eef5ff, #f8fbff 46%, #eef3ff); }
+.m-cards button { display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  min-height: 56px; padding: 8px 12px; border: 1px solid #E1EBFB; border-radius: 10px;
+  background: rgba(255,255,255,.9); text-align: left; font-size: 13px; font-weight: 600; color: #16294A; }
+.m-cards button i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg,#1A5CFF,#00D4FF); }
+.m-cards button span { font-size: 11.5px; font-weight: 400; color: #6E7FA0; }
+
+/* ---------------- AI 工作台 .m-wb ---------------- */
+.m-wb { margin: 14px 16px 0; background: #fff; border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(10,31,68,.14); padding: 12px 12px 14px; }
+.m-wb-bar { display: flex; align-items: center; gap: 8px; padding-bottom: 8px;
+  border-bottom: 1px dashed #E6EEFA; font-size: 11px; color: #7B8CA8; }
+.m-wb-bar i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.m-wb-bar i.r { background: #FF5F57; } .m-wb-bar i.y { background: #FFBD2E; } .m-wb-bar i.g { background: #28C840; }
+.m-wb-bar .wb-play { margin-left: auto; min-width: 44px; min-height: 32px; border: 1px solid #C9DBFF;
+  border-radius: 8px; background: #F4F8FF; color: #1A5CFF; font-size: 12px; }
+.m-wb-tabs { display: flex; gap: 6px; margin: 10px 0 8px; }
+.m-wb-tab { flex: 1; min-height: 36px; border: 1px solid #DCE7FB; background: #EFF4FF; color: #3D4E68;
+  border-radius: 999px; padding: 6px 4px; font-size: 12px; }
+.m-wb-tab.on { background: #1A5CFF; border-color: #1A5CFF; color: #fff; font-weight: 600; }
+.m-wb-pane { display: none; }
+.m-wb-pane.on { display: block; }
+.m-wb .who { font-size: 11px; color: #7B8CA8; margin-bottom: 6px; }
+.m-wb .chat { font-size: 12px; line-height: 1.55; border-radius: 9px; padding: 8px 10px; margin-bottom: 8px; }
+.m-wb .u { background: #1A5CFF; color: #fff; margin-left: auto; max-width: 86%; }
+.m-wb .b { background: #F1F5FF; color: #22304A; }
+.m-wb .tools { display: flex; gap: 6px; margin-bottom: 8px; }
+.m-wb .tools b { flex: 1; text-align: center; font-size: 11px; font-weight: 500; background: #F8FAFF;
+  border: 1px solid #E3ECFF; border-radius: 8px; padding: 5px 2px; color: #2A4A7F; min-width: 0; }
+.m-wb .ok { display: flex; justify-content: space-between; align-items: center; background: #FFF6EC;
+  border: 1px solid #FFE0BF; border-radius: 9px; padding: 7px 10px; font-size: 12px; color: #8A5A18; }
+.m-wb .ok b { background: #FF8A3D; color: #fff; border-radius: 5px; padding: 2px 8px; font-size: 11px; flex: none; }
+
+/* ---------------- 区块通用：上下留白各 20px ---------------- */
+.m-sec { padding: 10px 16px; }
+#demo { padding: 20px 16px 10px; }
+.m-head { margin-bottom: 20px; }
+.m-head h2 { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.m-head p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.m-sec:nth-of-type(odd) { background: #fff; }
+.m-sec:nth-of-type(even) { background: #F6F9FF; }
+#demo, #faq { background: #fff; }
+
+/* ---------------- 产品演示台 ---------------- */
+.stage-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin: 0 0 12px; scrollbar-width: none; }
+.stage-tabs::-webkit-scrollbar { display: none; }
+.stage-tab { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #DCE7FB;
+  background: #EFF4FF; color: #3D4E68; font-size: 13px; transition: .18s; }
+.stage-tab[aria-selected="true"] { background: #1A5CFF; border-color: #1A5CFF; color: #fff; font-weight: 600;
+  box-shadow: 0 6px 14px rgba(26,92,255,.24); }
+.stage-frame { border: 1px solid #E3ECFF; border-radius: 12px; overflow: hidden; background: #fff;
+  box-shadow: 0 12px 30px rgba(10,31,68,.10); }
+.stage-bar { height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+  background: #F7FAFF; border-bottom: 1px solid #E8F0FD; font-size: 11px; color: #7B8CA8; }
+.stage-bar i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.stage-bar i.r { background: #FF5F57; } .stage-bar i.y { background: #FFBD2E; } .stage-bar i.g { background: #28C840; }
+.stage-bar .bar-play { margin-left: auto; min-width: 44px; min-height: 30px; border: 1px solid #C9DBFF;
+  border-radius: 8px; background: #fff; color: #1A5CFF; font-size: 12px; }
+.stage-body { position: relative; }
+.sv-app { display: none; padding: 10px 12px 12px; background: #F6F9FF; }
+.sv-app.on { display: block; }
+.sv-crumb { font-size: 11px; color: #7B8CA8; margin-bottom: 8px; }
+.sv-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.sk2 { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border: 1px solid #E3EBF8;
+  border-radius: 8px; background: #fff; min-width: 0; }
+.sk2 span { font-size: 10px; color: #7B8CA8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk2 b { font-size: 14px; line-height: 1.2; color: #12233F; font-variant-numeric: tabular-nums; }
+.sk2 em { font-style: normal; font-size: 9.5px; color: #0E9F6E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-card { border: 1px solid #E3EBF8; border-radius: 10px; background: #fff; padding: 8px 10px; margin-bottom: 10px; min-width: 0; }
+.sv-card h5 { margin: 0 0 6px; font-size: 12px; color: #16294A; }
+.sv-card table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.sv-card th { text-align: left; color: #7B8CA8; font-weight: 500; padding: 4px 4px; border-bottom: 1px solid #EEF2F9; }
+.sv-card td { padding: 5px 4px; border-bottom: 1px dashed #F1F5FB; color: #2B3A55; overflow-wrap: anywhere; }
+.sv-card tr.warn td { color: #B45309; background: #FFF9F0; }
+.sv-card .st { color: #0E9F6E; } .sv-card .st.run { color: #1A5CFF; } .sv-card .st.todo { color: #D97706; }
+.sv-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sv-acts span { font-size: 11px; color: #1A5CFF; background: #EFF4FF; border: 1px solid #DCE7FB;
+  border-radius: 999px; padding: 4px 10px; }
+.sv-note { font-size: 11px; color: #6E7FA0; margin: 0 0 4px; }
+.sv-list { margin: 0; padding: 0; list-style: none; font-size: 11px; color: #41536F; }
+.sv-list li { padding: 3px 0; border-bottom: 1px dashed #F1F5FB; }
+.sv-list li:last-child { border-bottom: 0; }
+.sv-foot { display: flex; justify-content: space-between; font-size: 11px; color: #7B8CA8; padding-top: 6px;
+  border-top: 1px solid #EEF2F9; }
+.prog { height: 2px; background: #E3ECFF; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.prog b { display: block; height: 100%; width: 0; background: #1A5CFF; transition: width .1s linear; }
+.stage-hint { margin: 8px 2px 0; font-size: 11.5px; color: #7B8CA8; }
+
+/* ---------------- 产品架构 ---------------- */
+.m-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; scrollbar-width: none; }
+.m-tabs::-webkit-scrollbar { display: none; }
+.m-tabs button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #DCE7FB;
+  background: #EFF4FF; color: #3D4E68; font-size: 13px; }
+.m-tabs button.on { background: #1A5CFF; border-color: #1A5CFF; color: #fff; font-weight: 600; }
+.m-pane { display: none; }
+.m-pane.on { display: block; }
+.m-role-line { font-size: 12.5px; color: #16294A; background: #EFF4FF; border: 1px solid #DCE7FB;
+  border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+.m-role-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.m-role-chips span { font-size: 11.5px; color: #2A4A7F; background: #fff; border: 1px solid #E1EBFB;
+  border-radius: 999px; padding: 4px 10px; }
+.m-sub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.m-sub-card { border: 1px solid #E3ECFF; border-radius: 10px; background: #fff; padding: 8px; min-width: 0; }
+.m-sub-card h4 { margin: 0 0 6px; font-size: 12.5px; color: #1652F0; }
+.m-sub-card p { margin: 0; font-size: 10.5px; line-height: 1.5; color: #41536F; min-width: 0; overflow-wrap: anywhere; }
+.m-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.m-duo .m-sub-card .m-chips { max-height: 60px; overflow: hidden; }
+.m-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.m-chips span { font-size: 10.5px; color: #2A4A7F; background: #F2F7FF; border: 1px solid #E1EBFB;
+  border-radius: 999px; padding: 3px 8px; }
+.m-sub-card.wide { grid-column: 1 / -1; }
+.m-val-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.m-val { border: 1px solid #E3ECFF; border-radius: 10px; background: #fff; padding: 9px 10px; min-width: 0; }
+.m-val b { display: block; font-size: 12.5px; color: #16294A; margin-bottom: 3px; }
+.m-val b i { font-style: normal; color: #1A5CFF; margin-right: 4px; }
+.m-val span { font-size: 11px; color: #6E7FA0; line-height: 1.5; }
+.m-flow { position: relative; margin: 0; padding: 0 0 0 20px; list-style: none; }
+.m-flow::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 4px;
+  border-radius: 4px; background: linear-gradient(#1A5CFF, #7B3FF2); }
+.m-flow li { position: relative; padding: 0 0 14px 6px; }
+.m-flow li::before { content: ""; position: absolute; left: -20px; top: 6px; width: 14px; height: 14px;
+  border-radius: 50%; background: #fff; border: 4px solid #1A5CFF; }
+.m-flow b { display: block; font-size: 13px; color: #16294A; }
+.m-flow span { font-size: 11.5px; color: #6E7FA0; }
+
+/* ---------------- 产品功能 ---------------- */
+.feat-pane .fc { border: 1px solid #E3ECFF; border-radius: 10px; background: #fff; padding: 10px 12px;
+  margin-bottom: 8px; }
+.feat-pane .fc b { display: block; font-size: 13.5px; color: #16294A; margin-bottom: 2px; }
+.feat-pane .fc span { font-size: 12px; color: #6E7FA0; }
+.feat-pane .fc + .fc { margin-top: 0; }
+.feat-row { margin-top: 10px; font-size: 11.5px; color: #1A5CFF; background: #EFF4FF;
+  border: 1px dashed #C9DBFF; border-radius: 8px; padding: 7px 10px; }
+.feat-ai { margin-top: 10px; font-size: 12px; color: #41536F; background: #F7FAFF;
+  border: 1px solid #E3ECFF; border-radius: 10px; padding: 9px 12px; }
+
+/* ---------------- 产品优势 ---------------- */
+details.hl-item { border: 1px solid #E3ECFF; border-radius: 12px; background: #fff; margin-bottom: 10px; overflow: hidden; }
+details.hl-item summary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 14px;
+  font-size: 14px; font-weight: 600; color: #16294A; list-style: none; }
+details.hl-item summary::-webkit-details-marker { display: none; }
+details.hl-item summary .no { color: #1A5CFF; font-weight: 800; }
+details.hl-item summary .mt { margin-left: auto; font-size: 11.5px; font-weight: 500; color: #1A5CFF;
+  background: #EFF4FF; border: 1px solid #DCE7FB; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.hl-body { padding: 0 14px 12px; font-size: 12.5px; color: #41536F; }
+.hl-body .sub { margin: 0 0 6px; font-size: 12px; color: #6E7FA0; }
+.hl-body ul { margin: 6px 0 0; padding-left: 18px; }
+.hl-body li { margin-bottom: 3px; }
+.hl-dual-src { margin-top: 8px; display: flex; gap: 8px; }
+.hl-dual-src a { flex: 1; text-align: center; min-height: 40px; line-height: 40px; border-radius: 8px;
+  font-size: 12px; text-decoration: none; font-weight: 600; }
+.hl-dual-src a.a-g { background: #1A5CFF; color: #fff; }
+.hl-dual-src a.a-h { background: #fff; color: #1A5CFF; border: 1px solid #C9DBFF; }
+
+/* ---------------- 客户案例 ---------------- */
+.case-card { border: 1px solid #E3ECFF; border-radius: 12px; background: #fff; padding: 12px 14px;
+  margin-bottom: 12px; }
+.case-card h3 { margin: 0 0 2px; font-size: 14.5px; color: #16294A; }
+.case-card .cs { font-size: 12px; color: #1A5CFF; font-weight: 600; margin-bottom: 6px; }
+.case-card p { margin: 0 0 5px; font-size: 12.5px; color: #41536F; }
+.case-card .big { font-size: 26px; font-weight: 800; color: #1A5CFF; font-variant-numeric: tabular-nums;
+  margin: 8px 0 4px; }
+.case-card .big small { font-size: 12px; font-weight: 600; color: #41536F; margin-left: 6px; }
+.case-lets { display: flex; gap: 6px; overflow-x: auto; margin-top: 6px; scrollbar-width: none; padding-bottom: 2px; }
+.case-lets::-webkit-scrollbar { display: none; }
+.case-lets span { flex: none; font-size: 11px; color: #2A4A7F; background: #F2F7FF;
+  border: 1px solid #E1EBFB; border-radius: 999px; padding: 4px 10px; }
+
+/* ---------------- 常见咨询 ---------------- */
+details.faq-item { border: 1px solid #E3ECFF; border-radius: 10px; background: #fff; margin-bottom: 8px; }
+details.faq-item summary { min-height: 48px; display: flex; align-items: center; padding: 10px 14px;
+  font-size: 13.5px; font-weight: 600; color: #16294A; list-style: none; }
+details.faq-item summary::-webkit-details-marker { display: none; }
+.faq-a { padding: 0 14px 12px; font-size: 12.5px; color: #41536F; }
+.faq-cta { display: block; margin: 14px 0 4px; text-align: center; min-height: 48px; line-height: 48px;
+  border-radius: 12px; background: #1A5CFF; color: #fff; font-size: 15px; font-weight: 600;
+  text-decoration: none; border: 0; width: 100%; box-shadow: 0 10px 24px rgba(26,92,255,.28); }
+
+/* ---------------- 页脚与底栏 ---------------- */
+.foot.m-foot { text-align: center; padding: 18px 12px 12px; color: #98A6BC; font-size: 11px; line-height: 1.8;
+  background: #fff; }
+.m-foot p { margin: 0; }
+.m-foot a { color: #98A6BC; text-decoration: none; }
+.m-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; height: 52px;
+  display: flex; background: #fff; border-top: 1px solid #E6EEFA;
+  padding-bottom: env(safe-area-inset-bottom); }
+.m-tabbar a, .m-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; min-height: 44px; padding: 0; border: 0; background: none;
+  font-size: 10.5px; color: #7C8CA6; text-decoration: none; }
+.m-tabbar a.on, .m-tabbar button.on { color: #1A5CFF; font-weight: 600; }
+.m-tabbar svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.5; fill: none;
+  stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------- 申请体验模态 ---------------- */
+.mask { position: fixed; inset: 0; z-index: 1500; background: rgba(8,18,38,.5);
+  display: none; align-items: flex-end; justify-content: center; }
+.mask.show { display: flex; }
+.modal { width: 100%; max-width: 480px; background: #fff; border-radius: 16px 16px 0 0;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 86vh; overflow-y: auto; }
+.modal h3 { margin: 0 0 12px; font-size: 17px; color: #0F172A; }
+.modal .mx { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border: 0;
+  background: none; color: #93A2B8; font-size: 20px; }
+.modal label { display: block; font-size: 12px; color: #41536F; margin: 10px 0 4px; }
+.modal label em { color: #E02020; font-style: normal; margin-left: 2px; }
+.modal input, .modal select, .modal textarea { width: 100%; min-height: 44px; border: 1px solid #DCE7FB;
+  border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; background: #F8FAFF; }
+.modal textarea { min-height: 88px; resize: vertical; }
+.modal .submit { margin-top: 14px; width: 100%; min-height: 48px; border: 0; border-radius: 12px;
+  background: #1A5CFF; color: #fff; font-size: 15px; font-weight: 600; }
+.modal .tip { margin: 8px 0 0; font-size: 11.5px; color: #7B8CA8; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="siteHead">
+  <a class="m-brand" href="http://www.ccunc.com/m-index.html">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="20" height="20"><path d="M10 21V11h4.2c2.6 0 4.3 1.4 4.3 3.6 0 1.6-.9 2.8-2.4 3.3l3.1 3.1h-2.8l-2.8-2.9h-1.4V21H10zm2.2-4.8h1.9c1.3 0 2.1-.6 2.1-1.6s-.8-1.6-2.1-1.6h-1.9v3.2z" fill="#fff"/></svg></span>
+    <b>数据中台系统</b>
+  </a>
+  <button type="button" id="navBtn" aria-controls="drawer" aria-expanded="false" aria-label="打开全站导航"><span></span></button>
+</header>
+
+<div class="drawer-mask" id="drawerMask" hidden></div>
+<aside class="drawer menu" id="drawer" aria-hidden="true">
+  <div class="drawer-head">全站导航<button type="button" class="drawer-x" id="drawerClose" aria-label="关闭">×</button></div>
+  <nav class="m-drawer-body">
+    <a class="m-nav-item" href="http://www.ccunc.com/m-index.html">首页</a>
+    <div class="m-group"><div class="m-nav-item" role="button" tabindex="0" aria-expanded="false">核心产品<span class="arr">▾</span></div>
+      <div class="m-sub" hidden>
+        <a href="http://www.ccunc.com/m-1.1-ai-platform.html">AI 中台</a>
+        <a href="http://www.ccunc.com/m-1.2-ai-workbench.html">通用 AI 工作台</a>
+        <a href="http://www.ccunc.com/m-1.3-ai-lowcode.html">AI 智能低代码平台</a>
+      </div>
+    </div>
+    <div class="m-group"><div class="m-nav-item" role="button" tabindex="0" aria-expanded="false">解决方案<span class="arr">▾</span></div>
+      <div class="m-sub" hidden>
+        <div class="m-sub-title">通用解决方案</div>
+        <a href="http://www.ccunc.com/m-2.1-solution-general.html">AI+ 通用解决方案</a>
+        <div class="m-sub-title">行业解决方案（20）</div>
+        <div class="m-sub-scroll">
+          <a href="http://www.ccunc.com/m-2.1.1-campus.html">智慧校园</a>
+          <a href="http://www.ccunc.com/m-2.1.2-government.html">智慧政务</a>
+          <a href="http://www.ccunc.com/m-2.1.3-healthcare.html">智慧医疗</a>
+          <a href="http://www.ccunc.com/m-2.1.4-lawfirm.html">智慧律所</a>
+          <a href="http://www.ccunc.com/m-2.1.5-tourism.html">智慧文旅</a>
+          <a href="http://www.ccunc.com/m-2.1.6-manufacturing.html">智能制造</a>
+          <a href="http://www.ccunc.com/m-2.1.7-trade.html">智慧外贸</a>
+          <a href="http://www.ccunc.com/m-2.1.8-logistics.html">智慧物流</a>
+          <a href="http://www.ccunc.com/m-2.1.9-facility.html">智慧后勤</a>
+          <a href="http://www.ccunc.com/m-2.1.10-archive.html">智慧档案</a>
+          <a href="http://www.ccunc.com/m-2.1.11-power.html">智慧电力</a>
+          <a href="http://www.ccunc.com/m-2.1.12-elderlycare.html">智慧康养</a>
+          <a href="http://www.ccunc.com/m-2.1.13-bank.html">智慧银行</a>
+          <a href="http://www.ccunc.com/m-2.1.14-insurance.html">智慧保险</a>
+          <a href="http://www.ccunc.com/m-2.1.15-securities.html">智慧证券</a>
+          <a href="http://www.ccunc.com/m-2.1.16-park.html">智慧园区</a>
+          <a href="http://www.ccunc.com/m-2.1.17-water.html">智慧水利</a>
+          <a href="http://www.ccunc.com/m-2.1.18-emergency.html">智慧应急</a>
+          <a href="http://www.ccunc.com/m-2.1.19-chemical.html">智慧化工</a>
+          <a href="http://www.ccunc.com/m-2.1.20-realestate.html">智慧房地产</a>
+        </div>
+      </div>
+    </div>
+    <div class="m-group"><div class="m-nav-item" role="button" tabindex="0" aria-expanded="false">FDE 方案<span class="arr">▾</span></div>
+      <div class="m-sub" hidden>
+        <a href="http://www.ccunc.com/m-3.1-external-fde.html">外部 FDE 方案</a>
+        <a href="http://www.ccunc.com/m-3.2-internal-fde.html">内部 FDE 方案</a>
+      </div>
+    </div>
+    <a class="m-nav-item" href="http://sopia.cc/app/kxltki/portal/dynamic/lc_yysc/visitor-yysc">应用市场</a>
+    <div class="m-group"><div class="m-nav-item" role="button" tabindex="0" aria-expanded="false">公司简介<span class="arr">▾</span></div>
+      <div class="m-sub" hidden>
+        <a href="http://www.ccunc.com/m-5.1-about.html">关于我们</a>
+        <a href="http://www.ccunc.com/m-5.2-history.html">发展历程</a>
+        <a href="http://www.ccunc.com/m-5.3-contact.html">联系我们</a>
+      </div>
+    </div>
+  </nav>
+  <div class="m-drawer-foot"><a class="m-pc-link" href="http://www.ccunc.com/index.html?ID=t">返回电脑版</a></div>
+</aside>
+
+<!-- ================= HERO ================= -->
+<section class="m-hero" id="top">
+  <span class="m-badge">AI 原生 · 零售数据中台</span>
+  <h1>AI 数据中台系统</h1>
+  <p class="m-slogan">AI 原生旁路取数，账期当天闭环</p>
+  <p class="m-triple">搬得进 · 洗得净 · 问得到</p>
+  <p class="m-type"><span id="typeText"></span><span class="cursor">|</span></p>
+  <div class="m-hero-btns">
+    <a class="btn-gitee" href="https://gitee.com/ccunc-hdd/07ufkz" target="_blank" rel="noopener noreferrer">gitee源码</a>
+    <a class="btn-github" href="https://github.com/ccunc-hdd/07ufkz" target="_blank" rel="noopener noreferrer">github源码</a>
+  </div>
+  <p class="m-desc">上游一字不改，数据按账期自己流进来。</p>
+</section>
+
+<div class="m-cards" id="mCards"></div>
+
+<!-- AI 工作台 .m-wb：人人 / 岗位 / 部门 三档 -->
+<section class="m-wb" id="mWb" aria-label="AI 工作台演示">
+  <div class="m-wb-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>demo.sbaiya.local/workbench</span>
+    <button type="button" class="wb-play" id="wbPlay">暂停</button></div>
+  <div class="m-wb-tabs">
+    <button type="button" class="m-wb-tab on" data-wb="0">采集值守工位</button>
+    <button type="button" class="m-wb-tab" data-wb="1">治理复核面</button>
+    <button type="button" class="m-wb-tab" data-wb="2">经营问数台</button>
+  </div>
+  <div class="m-wb-pane on" data-wb-pane="0">
+    <p class="who">人人档 · 数据工程师 · 周航</p>
+    <div class="chat u">这个账期采集还缺哪几批，先补哪一格</div>
+    <div class="chat b">5 类源已齐、12 个账期批次到位；缺 1 格联营单据，建议只补 12 月那格，水位线不动。</div>
+    <div class="tools"><b>源 5 类</b><b>缺 1 格</b><b>SLA 达标</b></div>
+    <div class="ok"><span>待岗位确认</span><b>1 格待补采</b></div>
+  </div>
+  <div class="m-wb-pane" data-wb-pane="1">
+    <p class="who">岗位档 · 数据治理专员 · 林悦</p>
+    <div class="chat u">12 月批次五维质量最差的是哪一维</div>
+    <div class="chat b">完整性 98.2% 排第一，3 张表 7 个字段空值未补；整改清单已列到责任人。</div>
+    <div class="tools"><b>五维 98.2%</b><b>空值 7</b><b>待整改 3 表</b></div>
+    <div class="ok"><span>待岗位确认</span><b>3 表待整改</b></div>
+  </div>
+  <div class="m-wb-pane" data-wb-pane="2">
+    <p class="who">部门档 · 数据分析师 · 苏晴</p>
+    <div class="chat u">上个月华东联营差异主要差在哪</div>
+    <div class="chat b">扣点规则差异占 62%，集中在 4 家商场；口径出处已附，可信度 91。</div>
+    <div class="tools"><b>差异 4 家</b><b>可信 91</b><b>口径已附</b></div>
+    <div class="ok"><span>待岗位确认</span><b>1 份差异说明待签</b></div>
+  </div>
+</section>
+
+<main>
+
+<!-- ================= 产品演示 ================= -->
+<section class="m-sec" id="demo" data-demo="stage">
+  <div class="m-head"><h2>产品演示：从一次接入，到一次问数</h2><p>数据截至账期 12-31 · 四屏都能点、能切、能暂停</p></div>
+  <div class="stage-tabs" role="tablist">
+    <button type="button" class="stage-tab" data-stage="0" aria-selected="true">采集落湖</button>
+    <button type="button" class="stage-tab" data-stage="1" aria-selected="false">加工治理</button>
+    <button type="button" class="stage-tab" data-stage="2" aria-selected="false">脱敏出境</button>
+    <button type="button" class="stage-tab" data-stage="3" aria-selected="false">AI 接手</button>
+  </div>
+  <div class="stage-frame">
+    <div class="stage-bar"><i class="r"></i><i class="y"></i><i class="g"></i>
+      <span data-url="demo.sbaiya.local/data-platform">demo.sbaiya.local/data-platform</span>
+      <button type="button" class="bar-play" id="stagePlay" data-replay="1" data-full="0">暂停</button></div>
+    <div class="stage-body">
+
+      <div class="sv-app on" data-stage-pane="0">
+        <div class="sv-crumb">首页 / 采集落湖 / 明细</div>
+        <div class="sv-kpis">
+          <div class="sk2"><span>在跑任务</span><b>18</b><em>四模式在跑</em></div>
+          <div class="sk2"><span>今日采集量</span><b>42.6 万行</b><em>五类源合计</em></div>
+          <div class="sk2"><span>待补批次</span><b>1</b><em>联营 12 月那格</em></div>
+          <div class="sk2"><span>处理中</span><b>18</b><em>本屏在跑</em></div>
+        </div>
+        <div class="sv-card">
+          <h5>采集任务调度台 · 账期 12 月</h5>
+          <table><thead><tr><th>任务</th><th>数据源</th><th>模式</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td>CJ-1201</td><td>Navision 财务</td><td>变更触发</td><td class="st">已完成</td></tr>
+            <tr><td>CJ-1202</td><td>Cegid POS</td><td>增量</td><td class="st">已完成</td></tr>
+            <tr><td>CJ-1203</td><td>D365 CRM 港台会员</td><td>全量校验</td><td class="st">已完成</td></tr>
+            <tr><td>CJ-1204</td><td>百秋小程序 CRM</td><td>增量</td><td class="st run">运行中</td></tr>
+            <tr class="warn"><td>CJ-1205</td><td>商场网站单据</td><td>登录采集</td><td class="st todo">待复核</td></tr>
+            <tr><td>CJ-1206</td><td>纸质单据 OCR</td><td>登录采集</td><td class="st">已完成</td></tr>
+            <tr><td>CJ-1207</td><td>企业邮箱单据</td><td>登录采集</td><td class="st">已完成</td></tr>
+          </tbody></table>
+        </div>
+        <div class="sv-acts"><span>选账期批次</span><span>看缺口清单</span><span>只补那一格</span><span>确认后执行</span></div>
+        <p class="sv-note">上游只读账号，一字不写 · 补采账期最多回溯 12 个</p>
+        <ul class="sv-list">
+          <li>09:40 CJ-1205 识别 86% 待复核</li>
+          <li>09:41 缺 1 格联营单据</li>
+          <li>09:42 补采建议已出</li>
+        </ul>
+        <div class="sv-foot stage-foot"><span>已加载 7 条 / 09:42</span><span>场景 1 / 4</span></div>
+        <div class="prog"><b id="progBar"></b></div>
+      </div>
+
+      <div class="sv-app" data-stage-pane="1">
+        <div class="sv-crumb">首页 / 加工治理 / 明细</div>
+        <div class="sv-kpis">
+          <div class="sk2"><span>五维通过率</span><b>98.2%</b><em>最差维排第一</em></div>
+          <div class="sk2"><span>空值待补</span><b>7</b><em>3 张表</em></div>
+          <div class="sk2"><span>异常已剔</span><b>43 行</b><em>剔了留原因</em></div>
+          <div class="sk2"><span>处理中</span><b>6</b><em>本屏待整改</em></div>
+        </div>
+        <div class="sv-card">
+          <h5>加工质量报告中心 · 五维通过率</h5>
+          <table><thead><tr><th>检查项</th><th>维度</th><th>结果</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td>主键重复</td><td>唯一性</td><td>0 行</td><td class="st">通过</td></tr>
+            <tr><td>编码口径</td><td>一致性</td><td>已统一</td><td class="st">通过</td></tr>
+            <tr class="warn"><td>空值补全</td><td>完整性</td><td>7 字段</td><td class="st todo">待整改</td></tr>
+            <tr><td>异常值</td><td>准确性</td><td>43 行剔除</td><td class="st">已留痕</td></tr>
+            <tr><td>账期时效</td><td>及时性</td><td>T+1 内</td><td class="st">通过</td></tr>
+            <tr><td>多币种折算</td><td>一致性</td><td>按账期</td><td class="st">通过</td></tr>
+          </tbody></table>
+        </div>
+        <div class="sv-acts"><span>看最差维度</span><span>开整改清单</span><span>派到责任人</span><span>整改后放行</span></div>
+        <p class="sv-note">洗不净不上标准层 · 字段级留痕 6 个月</p>
+        <ul class="sv-list">
+          <li>09:45 完整性 98.2% 第一</li>
+          <li>09:46 整改 3 表派林悦</li>
+          <li>09:47 溯源可导出</li>
+        </ul>
+        <div class="sv-foot stage-foot"><span>已加载 6 条 / 09:47</span><span>场景 2 / 4</span></div>
+        <div class="prog"><b></b></div>
+      </div>
+
+      <div class="sv-app" data-stage-pane="2">
+        <div class="sv-crumb">首页 / 脱敏出境 / 明细</div>
+        <div class="sv-kpis">
+          <div class="sk2"><span>L1~L4 已定级</span><b>286</b><em>全部字段</em></div>
+          <div class="sk2"><span>未定级</span><b>0</b><em>才可出境</em></div>
+          <div class="sk2"><span>本周出境报表</span><b>5</b><em>全部聚合</em></div>
+          <div class="sk2"><span>处理中</span><b>2</b><em>本屏待批</em></div>
+        </div>
+        <div class="sv-card">
+          <h5>脱敏与分级治理台 · 出境许可</h5>
+          <table><thead><tr><th>数据项</th><th>分级</th><th>脱敏手法</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td>会员手机号</td><td>L3</td><td>加盐哈希</td><td class="st">已通过</td></tr>
+            <tr><td>门店交易额</td><td>L2</td><td>聚合</td><td class="st">已通过</td></tr>
+            <tr class="warn"><td>会员姓名</td><td>L3</td><td>假名化</td><td class="st todo">待审批</td></tr>
+            <tr><td>门店坐标</td><td>L2</td><td>降精度</td><td class="st">已通过</td></tr>
+            <tr><td>联营扣点率</td><td>L1</td><td>保留</td><td class="st">已通过</td></tr>
+            <tr><td>身份证号</td><td>L4</td><td>禁止出境</td><td class="st">已拦截</td></tr>
+          </tbody></table>
+        </div>
+        <div class="sv-acts"><span>逐字段定级</span><span>选手法</span><span>出许可申请</span><span>合规审计官签</span></div>
+        <p class="sv-note">任一列未定级不得出境 · 每份出境带审批留痕</p>
+        <ul class="sv-list">
+          <li>09:50 L4 拦截 1 项</li>
+          <li>09:51 聚合报表 5 份待发</li>
+          <li>09:52 审批留痕 12 条</li>
+        </ul>
+        <div class="sv-foot stage-foot"><span>已加载 6 条 / 09:52</span><span>场景 3 / 4</span></div>
+        <div class="prog"><b></b></div>
+      </div>
+
+      <div class="sv-app" data-stage-pane="3">
+        <div class="sv-crumb">首页 / AI 接手 / 明细</div>
+        <div class="sv-kpis">
+          <div class="sk2"><span>本轮待处理</span><b>9</b><em>跨三个子系统</em></div>
+          <div class="sk2"><span>AI 已出草稿</span><b>6</b><em>复核与补采为主</em></div>
+          <div class="sk2"><span>待确认</span><b>3</b><em>橙行等岗位确认</em></div>
+          <div class="sk2"><span>处理中</span><b>9</b><em>本屏待确认</em></div>
+        </div>
+        <div class="sv-card">
+          <h5>AI 接手 · 九段里的候选与清单</h5>
+          <table><thead><tr><th>单号</th><th>AI 动作</th><th>状态</th><th>确认人</th></tr></thead>
+          <tbody>
+            <tr class="warn"><td>CJ-1205</td><td>低置信 14% 不代判，排复核队首</td><td class="st todo">待确认</td><td>数据工程师</td></tr>
+            <tr class="warn"><td>CJ-1207</td><td>补采建议：只补联营 12 月一格</td><td class="st todo">待确认</td><td>数据工程师</td></tr>
+            <tr><td>ZL-0342</td><td>空值 7 字段出整改清单派林悦</td><td class="st">已写回</td><td>数据治理专员</td></tr>
+            <tr><td>TM-0118</td><td>L4 身份证出境先拦截并留痕</td><td class="st">已写回</td><td>合规审计官</td></tr>
+            <tr><td>WD-0521</td><td>问数可信度 63%，中止并给口径</td><td class="st">已写回</td><td>数据分析师</td></tr>
+            <tr class="warn"><td>FW-0087</td><td>服务配额将满，出限流与到期清单</td><td class="st todo">待确认</td><td>数据分析师</td></tr>
+            <tr><td>KB-0230</td><td>看板下滑归因前三名已排出</td><td class="st">已写回</td><td>数据分析师</td></tr>
+          </tbody></table>
+        </div>
+        <div class="sv-acts"><span>带入单号与身份</span><span>查台账与口径</span><span>给候选与依据</span><span>岗位确认后写回</span></div>
+        <p class="sv-note">写库前须人工确认 · 不编造：低置信只给兜底</p>
+        <ul class="sv-list">
+          <li>09:53 AI 出草稿 6 条 · 待确认 3 条</li>
+          <li>09:54 工程师确认补采一格</li>
+          <li>09:55 分析师确认限流清单</li>
+        </ul>
+        <div class="sv-foot stage-foot"><span>已加载 7 条 / 09:55</span><span>场景 4 / 4</span></div>
+        <div class="prog"><b></b></div>
+      </div>
+
+    </div>
+  </div>
+  <p class="stage-hint">行级明细为造数，规模数字取自三个子系统台账；数字逐屏咬合。</p>
+</section>
+
+<!-- ================= 产品架构 ================= -->
+<section class="m-sec" id="architecture">
+  <div class="m-head"><h2>产品架构</h2><p>前台按角色分活，中台按模块落数，后台三平台托底</p></div>
+  <div class="m-tabs" role="tablist">
+    <button type="button" class="on" data-arch="0" aria-selected="true">功能架构</button>
+    <button type="button" data-arch="1" aria-selected="false">作用价值</button>
+    <button type="button" data-arch="2" aria-selected="false">业务全流程</button>
+  </div>
+
+  <div class="m-pane on" data-arch-pane="0">
+    <p class="m-role-line">PC/移动一体化：AI工作台，全面智能化，AI托管</p>
+    <div class="m-role-chips">
+      <span>数据工程师</span><span>数据治理专员</span><span>合规审计官</span><span>数据分析师</span>
+      <span>平台运维员</span><span>总部与区域经营</span><span>门店运营</span>
+    </div>
+    <div class="m-sub-grid">
+      <div class="m-sub-card"><h4>数据采集</h4><p>数据源接入 · 采集任务 · 单据渠道</p></div>
+      <div class="m-sub-card"><h4>数据加工</h4><p>加工流程 · 清洗规整 · 脱敏分级</p></div>
+      <div class="m-sub-card"><h4>数据利用</h4><p>经营看板 · 数据服务 · AI问数</p></div>
+    </div>
+    <div class="m-duo">
+      <div class="m-sub-card"><h4>基础数据</h4>
+        <div class="m-chips">
+          <span>门店与组织</span><span>会员主档</span><span>商品主档</span><span>商场与专柜台账</span>
+          <span>扣点规则字典</span><span>账期与日历</span><span>币种与汇率</span><span>数据编码字典</span>
+        </div>
+      </div>
+      <div class="m-sub-card"><h4>统计分析</h4>
+        <div class="m-chips">
+          <span>采集运行统计</span><span>加工质量报告</span><span>清洗命中统计</span><span>脱敏合规证据统计</span>
+          <span>经营分析看板</span><span>服务调用统计</span><span>问数反馈统计</span><span>利用统计</span>
+        </div>
+      </div>
+    </div>
+    <div class="m-sub-grid">
+      <div class="m-sub-card wide"><h4>慧点点智能开发平台</h4>
+        <div class="m-chips"><span>十大引擎</span><span>三大资产</span><span>七阶段 SOP</span></div>
+      </div>
+      <div class="m-sub-card"><h4>AI 工作台</h4>
+        <div class="m-chips"><span>伴随式入口</span><span>源生入口</span><span>三栏</span><span>四阶段 SOP</span><span>人机共决</span></div>
+      </div>
+      <div class="m-sub-card"><h4>AI 中台</h4>
+        <div class="m-chips"><span>五库</span><span>四层架构</span><span>八项核心机制</span><span>安全与治理</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-pane" data-arch-pane="1">
+    <div class="m-val-grid">
+      <div class="m-val"><b><i>01</i>上游一字不改</b><span>只读账号旁路抽取，原始层原样留存，缺口按账期补那一格。</span></div>
+      <div class="m-val"><b><i>02</i>洗不净不上层</b><span>五维质量先卡后放，最差维度永远排第一，整改销项才进标准层。</span></div>
+      <div class="m-val"><b><i>03</i>分不清不出境</b><span>L1~L4 逐字段定级，任一列未定级先拦，出境只走聚合窄门。</span></div>
+      <div class="m-val"><b><i>04</i>口径只有一份</b><span>语义层注册一次，看板与问数共用，三层改一次处处生效。</span></div>
+      <div class="m-val"><b><i>05</i>问数不猜数</b><span>七步链路走完才出数，可信度低于 70 中止，宁给口径不给错数。</span></div>
+      <div class="m-val"><b><i>06</i>举证拿得出</b><span>字段级留痕 6 个月，差异对账一键导出，审计面前说得清。</span></div>
+      <div class="m-val"><b><i>07</i>判断有专屏</b><span>九个重点页面把跨模块动作聚一屏，判断证据摆在手边。</span></div>
+      <div class="m-val"><b><i>08</i>智能体接九段</b><span>查、校、归类、草稿先跑一遍，写库那一下由岗位点确认。</span></div>
+      <div class="m-val"><b><i>09</i>双交付可扩</b><span>应用与底座两份源码，字段口径自己往下改，不必回原厂。</span></div>
+    </div>
+  </div>
+
+  <div class="m-pane" data-arch-pane="2">
+    <ol class="m-flow">
+      <li><b>1 只读接入</b><span>五类源连通验证，账号只看不改</span></li>
+      <li><b>2 按账期抽取</b><span>进原始层，缺口可补可回溯</span></li>
+      <li><b>3 登录采集单据</b><span>四条渠道进队，OCR 识别复核</span></li>
+      <li><b>4 清洗规整</b><span>去重补空剔异常，编码币种统一</span></li>
+      <li><b>5 分级脱敏</b><span>L1~L4 定级，出境许可先判</span></li>
+      <li><b>6 建标准层</b><span>指标口径定稿，语义层同源注册</span></li>
+      <li><b>7 出看板出服务</b><span>五视角看板，三类输出限流在先</span></li>
+      <li><b>8 问数与复盘</b><span>一句人话问到数，反馈进库更准</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 产品功能 ================= -->
+<section class="m-sec" id="features">
+  <div class="m-head"><h2>产品功能：三层数据生产线，一条链跑完</h2><p>采集搬得进、加工洗得净、利用问得到，九个智能体接手九段</p></div>
+  <div class="m-tabs" role="tablist">
+    <button type="button" class="on" data-feat="0" aria-selected="true">基础数据</button>
+    <button type="button" data-feat="1" aria-selected="false">数据采集</button>
+    <button type="button" data-feat="2" aria-selected="false">数据加工</button>
+    <button type="button" data-feat="3" aria-selected="false">数据利用</button>
+    <button type="button" data-feat="4" aria-selected="false">统计分析</button>
+    <button type="button" data-feat="5" aria-selected="false">AI 智能体</button>
+  </div>
+
+  <div class="m-pane feat-pane on" data-feat-pane="0">
+    <p class="m-role-line">全系统共用的八套主档</p>
+    <div class="fc"><b>门店与组织</b><span>70 余家门店一树管到底</span></div>
+    <div class="fc"><b>会员主档</b><span>港澳台大陆并成一人一档</span></div>
+    <div class="fc"><b>商品主档</b><span>单品到专柜全对齐</span></div>
+    <div class="fc"><b>账期与日历</b><span>扣点结算按账期咬合</span></div>
+    <p class="feat-row">现场：会员档 3 类 · 一人一档</p>
+  </div>
+  <div class="m-pane feat-pane" data-feat-pane="1">
+    <p class="m-role-line">只搬不算，搬进来就能对上账</p>
+    <div class="fc"><b>五类源接入</b><span>只读账号连通测试先跑，不通不上任务</span></div>
+    <div class="fc"><b>四种采集模式</b><span>全量、增量、变更触发、全量校验按源选</span></div>
+    <div class="fc"><b>四条单据渠道</b><span>登录采集进队，OCR 低置信先复核</span></div>
+    <div class="fc"><b>缺口按账期补</b><span>只补那一格，水位线不重跑</span></div>
+    <p class="feat-row">现场：数据源 5 类 · 连通全通过</p>
+  </div>
+  <div class="m-pane feat-pane" data-feat-pane="2">
+    <p class="m-role-line">脏进净出，洗完就能上标准层</p>
+    <div class="fc"><b>流程编排</b><span>试运行先跑一格，通了再发布</span></div>
+    <div class="fc"><b>清洗规整</b><span>补不上就标出来，剔了留原因</span></div>
+    <div class="fc"><b>脱敏分级</b><span>假名化加盐哈希聚合降精度保留</span></div>
+    <div class="fc"><b>五维质量</b><span>完整性唯一性一致性准确性及时性</span></div>
+    <p class="feat-row">现场：五维通过率 98.2%</p>
+  </div>
+  <div class="m-pane feat-pane" data-feat-pane="3">
+    <p class="m-role-line">首屏先给结论，翻页才给明细</p>
+    <div class="fc"><b>五视角看板</b><span>联营差异归因补货预测同屏可查</span></div>
+    <div class="fc"><b>三类服务输出</b><span>接口推送导出一个台账管完</span></div>
+    <div class="fc"><b>共享要走申请</b><span>到期自动回收，不默认续</span></div>
+    <div class="fc"><b>利用运维统计</b><span>调用量与部门覆盖率按期出</span></div>
+    <p class="feat-row">现场：五视角 · 115 家门店</p>
+  </div>
+  <div class="m-pane feat-pane" data-feat-pane="4">
+    <p class="m-role-line">每一层都有自己的一页</p>
+    <div class="fc"><b>采集运行统计</b><span>积压与成功率按天看</span></div>
+    <div class="fc"><b>质量报告</b><span>五维通过率定位短板</span></div>
+    <div class="fc"><b>服务调用统计</b><span>超限先限流再提示</span></div>
+    <div class="fc"><b>问数反馈统计</b><span>归因回流改口径</span></div>
+    <p class="feat-row">现场：调用 24 · 限流 2</p>
+  </div>
+  <div class="m-pane feat-pane" data-feat-pane="5">
+    <p class="m-role-line">9 个智能体接手三个子系统最费手的一段</p>
+    <div class="fc"><b>口径问答</b><span>按规则库与语义层答，出处一并给出</span></div>
+    <div class="fc"><b>结构核对</b><span>接入、分级、链路逐项比对</span></div>
+    <div class="fc"><b>质检拦截</b><span>低置信、未定级、低可信先拦</span></div>
+    <div class="fc"><b>生成与办理</b><span>补采清单、整改清单、回收清单代拟</span></div>
+    <p class="feat-ai">草稿与清单由智能体生成回写，落库、放行、发布由岗位人工确认后生效。</p>
+    <p class="feat-row">现场：9 个智能体 · 3 个子系统</p>
+  </div>
+</section>
+
+<!-- ================= 产品优势 ================= -->
+<section class="m-sec" id="highlights">
+  <div class="m-head"><h2>产品优势</h2></div>
+  <details class="hl-item" open>
+    <summary><span class="no">①</span>智能自动<span class="mt">9 个智能体 · 9 段环节</span></summary>
+    <div class="hl-body">
+      <p class="sub">查、校、归类按 SOP 走</p>
+      基于 AI 工作台（可二次开发）与 AI 中台设计开发的 SOP 嵌进九段：接入核对、单据复核、补采清单、整改拦截、出境核对按 SOP 走完，AI 托管到待确认，确认那一下留给人。
+      <ul>
+        <li>SOP 由 AI 中台设计、在 AI 工作台执行，落成页面伴随按钮</li>
+        <li>查口径、比分级、排补采交给智能体</li>
+        <li>写库前必须人点确认，全自动不等于无人管</li>
+      </ul>
+    </div>
+  </details>
+  <details class="hl-item">
+    <summary><span class="no">②</span>智能整合<span class="mt">3 类工具已登记</span></summary>
+    <div class="hl-body">
+      <p class="sub">知识、技能与工具在一处</p>
+      基于 AI 中台（可二次开发），伴随式入口直接嵌进调度台、复核台、治理台与问数台：知识库存口径与指标定义，Skill 技能库沉淀复核与整改方法，MCP 工具库对接上游查询与外部发送。
+      <ul>
+        <li>知识库存口径与指标定义，回答带出处可核</li>
+        <li>Skill 技能库沉淀复核与整改方法，随岗位复用</li>
+        <li>MCP 工具库一处登记处处可调</li>
+      </ul>
+    </div>
+  </details>
+  <details class="hl-item">
+    <summary><span class="no">③</span>灵活强大<span class="mt">改口径当天上线</span></summary>
+    <div class="hl-body">
+      <p class="sub">改口径当天生效</p>
+      基于慧点点智能开发平台（HDD），十大引擎覆盖表单、流程、规则、报表与集成；分级档位、可信度阈值、配额档位都是配置项，改完当天生效，不用等排期。
+      <ul>
+        <li>表单与流程引擎支撑复核审批与出境许可两条链</li>
+        <li>规则引擎管分级判定、可信度闸口与配额限流</li>
+        <li>对话即改：加一类字段或改一档阈值不动代码</li>
+      </ul>
+    </div>
+  </details>
+  <details class="hl-item" data-key="dual">
+    <summary><span class="no">④</span>双交付<span class="mt">2 份源码 · 1 个底座</span></summary>
+    <div class="hl-body">
+      <p class="sub">既交付应用，也交付能力；既满足现实需求，也扩展未来场景。</p>
+      一次交付两份源码——既交付<b>应用系统源码</b>（三个子系统、全部页面、数据服务与智能体配置），也同时交付<b>AI 智能开发平台完整底座源码</b>（建模建字段、页面生成、流程 / 规则 / 报表 / 大屏引擎、AI 工作台与 AI 中台运行时）；拿到手可自定义、随需扩展，不必回原厂。
+      <ul>
+        <li>应用源码全量交付</li>
+        <li>底座源码完整交付</li>
+        <li>底座上自定义扩展</li>
+      </ul>
+      <div class="hl-dual-src">
+        <a class="a-g" href="https://gitee.com/ccunc-hdd/07ufkz" target="_blank" rel="noopener noreferrer">gitee 双仓 07ufkz</a>
+        <a class="a-h" href="https://github.com/ccunc-hdd/07ufkz" target="_blank" rel="noopener noreferrer">github 双仓 07ufkz</a>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================= 客户案例 ================= -->
+<section class="m-sec" id="cases">
+  <div class="m-head"><h2>客户案例</h2><p>三段同行业的用法，禁真实客户名与真实金额</p></div>
+  <div class="case-card">
+    <h3>高端厨具品牌大中华区总部 · 115 家门店</h3>
+    <p class="cs">联营对账压周期</p>
+    <p>大陆 70 余家联营、港澳台 45 家门店，五套系统各自独立，对账靠邮件，周期 T+30。</p>
+    <p>旁路只读接入五类源，单据四渠道登录采集进复核队，扣点差异按规则算清进台账。</p>
+    <div class="big">T+3<small>对账周期压到 T+3 量级，差异台账一份说清</small></div>
+    <div class="case-lets"><span>让对账更快</span><span>让台账更清</span><span>让邮件更少</span></div>
+  </div>
+  <div class="case-card">
+    <h3>区域连锁零售 · 60 家门店</h3>
+    <p class="cs">会员视图先统一</p>
+    <p>会员散在三套 CRM，跨区重复建档，总部看不到一张全貌。</p>
+    <p>先上采集与加工两段，会员跨区一处认，编码日期统一后再建标准层。</p>
+    <div class="big">一套口径<small>会员视图只有一份，重复建档归并，看板首月就能开经营会</small></div>
+    <div class="case-lets"><span>让建档更省</span><span>让视图更全</span><span>让开会更早</span></div>
+  </div>
+  <div class="case-card">
+    <h3>消费品制造企业 · 多品牌事业部</h3>
+    <p class="cs">合规出境先立闸</p>
+    <p>向海外总部报数受数据出境约束，字段定级靠人工表维护。</p>
+    <p>分级脱敏逐字段定版，出境只走聚合报表窄门，审批留痕自动归档。</p>
+    <div class="big">一句问数<small>L4 字段自动拦截，出境报表带留痕可举证，审计一次过</small></div>
+    <div class="case-lets"><span>让出境更稳</span><span>让举证更快</span><span>让审计更顺</span></div>
+  </div>
+</section>
+
+<!-- ================= 常见咨询 ================= -->
+<section class="m-sec" id="faq">
+  <div class="m-head"><h2>常见咨询</h2><p>提交前先看这五问</p></div>
+  <details class="faq-item" open>
+    <summary>会不会改动我们现有的上游系统？</summary>
+    <p class="faq-a">不会。旁路架构对上游只用只读账号抽取，系统内不提供写回入口；缺口按账期补采也只落中台自己的湖仓，上游一字不写。</p>
+  </details>
+  <details class="faq-item">
+    <summary>对账周期真能从 T+30 压下来吗？</summary>
+    <p class="faq-a">靠的是搬得准、补得快：单据四渠道进复核队、差异按扣点规则算清进台账，对账从邮件来回变成一份差异台账；具体幅度取决于上游出数的及时性，交付时按账期逐段核。</p>
+  </details>
+  <details class="faq-item">
+    <summary>出境报表怎么保证合规？</summary>
+    <p class="faq-a">L1~L4 逐字段定级，任一列未定级先拦；出境只走脱敏聚合报表一条窄门，每份带脱敏执行记录与审批留痕，留痕保留不少于 6 个月，可一键导出举证。</p>
+  </details>
+  <details class="faq-item">
+    <summary>问数答错了怎么办？</summary>
+    <p class="faq-a">语义层先注册，七步链路走完才出数；可信度低于 70 一律中止，宁给口径不给错数；结果带完整度标注，部分就写部分，一句反馈进库，下一轮问得更准。</p>
+  </details>
+  <details class="faq-item">
+    <summary>交付的是什么形态？</summary>
+    <p class="faq-a">双交付：一次给两份源码——应用系统源码（三个子系统、页面、数据服务与智能体配置）与 AI 智能开发平台完整底座源码；2 份源码 · 1 个底座，字段口径可以自己往下改，不必回原厂。</p>
+  </details>
+  <button type="button" class="faq-cta" data-apply>预约演示</button>
+</section>
+
+</main>
+
+<!-- ================= 页脚（与官网手机版逐字一致） ================= -->
+<footer class="foot m-foot">
+  <p><a href="http://www.ccunc.com/m-5.1-about.html">北京苏柏亚科技有限公司</a></p>
+  <p><a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011502006198" rel="noopener noreferrer">京公网安备 11011502006198号</a> · <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer">京ICP备14033798号</a></p>
+  <p><a href="tel:010-60935298">010-60935298</a> · <a href="tel:4006630810">4006630810</a></p>
+</footer>
+
+<nav class="m-tabbar" aria-label="底部导航">
+  <a class="on" href="http://www.ccunc.com/m-index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.4 12 3.6l8.5 6.8V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.4 21v-6.2h5.2V21"/></svg>首页</a>
+  <a href="http://www.ccunc.com/m-1.1-ai-platform.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>产品</a>
+  <a href="http://www.ccunc.com/m-2.1-solution-general.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.2" width="5.6" height="4.6" rx="1.2"/><rect x="3.2" y="16.2" width="5.6" height="4.6" rx="1.2"/><rect x="15.2" y="16.2" width="5.6" height="4.6" rx="1.2"/><path d="M12 7.8v6M5.8 13.8h12.4M5.8 13.8v2.4M18.2 13.8v2.4"/></svg>方案</a>
+  <button type="button" id="tabMine" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.4c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg>我的</button>
+</nav>
+
+<!-- ================= 申请体验模态 ================= -->
+<div class="mask" id="applyMask">
+  <div class="modal" role="dialog" aria-label="申请体验">
+    <button type="button" class="mx" id="applyClose" aria-label="关闭">×</button>
+    <h3>申请体验</h3>
+    <label>姓名<em>*</em></label><input id="apName" type="text" placeholder="请输入姓名">
+    <label>手机号<em>*</em></label><input id="apMobile" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号">
+    <label>公司名称<em>*</em></label><input id="apCompany" type="text" placeholder="请输入公司名称">
+    <label>所属行业</label>
+    <select id="apIndustry"><option>请选择</option><option>品牌零售</option><option>商贸连锁</option><option>消费制造</option><option>企业服务</option><option>其他</option></select>
+    <label>企业规模</label>
+    <select id="apScale"><option>请选择</option><option>50 家门店以下</option><option>50~120 家门店</option><option>120~300 家门店</option><option>300 家门店以上</option></select>
+    <label>业务场景与需求</label>
+    <textarea id="apSummary" placeholder="上游系统数量、门店规模、月账期单据量、现有报表与对账方式"></textarea>
+    <button type="button" class="submit" id="apSubmit">提交申请</button>
+    <p class="tip" id="apTip">提交后工作人员会尽快和您联系</p>
+  </div>
+</div>
+
+<script src="https://js.users.51.la/21236331.js"></script>
+<script>
+(function () {
+  'use strict';
+  var d = document;
+  function each(list, fn) { for (var i = 0; i < list.length; i += 1) { fn(list[i], i); } }
+  function on(el, type, fn) { if (el) { el.addEventListener(type, fn); } }
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- 六卡 ---- */
+  var CARDS = [
+    ['产品演示', '四屏走完一条账', 'demo'],
+    ['产品架构', '角色、模块与三平台', 'architecture'],
+    ['产品功能', '三子系统与智能体', 'features'],
+    ['产品优势', '选它的四个理由', 'highlights'],
+    ['客户案例', '三段同行业的用法', 'cases'],
+    ['常见咨询', '上线前最常问五句', 'faq']
+  ];
+  var cardWrap = d.getElementById('mCards');
+  if (cardWrap) {
+    var html = '';
+    each(CARDS, function (c) {
+      html += '<button type="button" data-go="' + c[2] + '"><i></i>' + c[0] + '<span>' + c[1] + '</span></button>';
+    });
+    cardWrap.innerHTML = html;
+    each(cardWrap.querySelectorAll('button'), function (btn) {
+      on(btn, 'click', function () {
+        var target = d.getElementById(btn.getAttribute('data-go'));
+        if (target && target.scrollIntoView) { target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); }
+      });
+    });
+  }
+
+  /* ---- 抽屉 ---- */
+  var drawer = d.getElementById('drawer');
+  var mask = d.getElementById('drawerMask');
+  var burger = d.getElementById('navBtn');
+  function setDrawer(open) {
+    if (!drawer) { return; }
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (mask) { mask.hidden = !open; }
+    d.documentElement.style.overflow = open ? 'hidden' : '';
+    if (burger) { burger.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  }
+  on(burger, 'click', function () { setDrawer(!drawer.classList.contains('open')); });
+  on(d.getElementById('tabMine'), 'click', function () { setDrawer(true); });
+  on(mask, 'click', function () { setDrawer(false); });
+  on(d.getElementById('drawerClose'), 'click', function () { setDrawer(false); });
+  each(drawer ? drawer.querySelectorAll('a') : [], function (a) {
+    on(a, 'click', function () { setDrawer(false); });
+  });
+  function toggleGroup(group) {
+    if (!group) { return; }
+    var open = !group.classList.contains('open');
+    group.classList.toggle('open', open);
+    var head = group.querySelector('.m-nav-item');
+    var sub = group.querySelector('.m-sub');
+    if (head) { head.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    if (sub) { sub.hidden = !open; }
+  }
+  each(drawer ? drawer.querySelectorAll('.m-group > .m-nav-item') : [], function (head) {
+    on(head, 'click', function () { toggleGroup(head.parentNode); });
+    on(head, 'keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleGroup(head.parentNode); }
+    });
+  });
+
+  /* ---- HERO 打字机 ---- */
+  var TYPE_LINES = [
+    '上游一字不改，数据按账期自己流进来',
+    '洗不净不上标准层，分不清不出境',
+    '一句人话问到数，可信度不足宁给口径不给错数'
+  ];
+  var typeEl = d.getElementById('typeText');
+  if (typeEl) {
+    if (reduced) { typeEl.textContent = TYPE_LINES[0]; }
+    else {
+      var lineIdx = 0, charIdx = 0, deleting = false;
+      (function typeTick() {
+        var line = TYPE_LINES[lineIdx];
+        if (!deleting) {
+          charIdx += 1;
+          typeEl.textContent = line.slice(0, charIdx);
+          if (charIdx >= line.length) { deleting = true; window.setTimeout(typeTick, 1400); return; }
+          window.setTimeout(typeTick, 90);
+        } else {
+          charIdx -= 1;
+          typeEl.textContent = line.slice(0, charIdx);
+          if (charIdx <= 0) { deleting = false; lineIdx = (lineIdx + 1) % TYPE_LINES.length; }
+          window.setTimeout(typeTick, 45);
+        }
+      }());
+    }
+  }
+
+  /* ---- .m-wb AI 工作台三档轮播（1.6s/步） ---- */
+  var wbPanes = d.querySelectorAll('[data-wb-pane]');
+  var wbTabs = d.querySelectorAll('.m-wb-tab');
+  var wbIdx = 0, wbTimer = null, wbPlaying = !reduced;
+  var wbPlayBtn = d.getElementById('wbPlay');
+  function showWb(n) {
+    wbIdx = n % wbPanes.length;
+    each(wbPanes, function (p, i) { p.classList.toggle('on', i === wbIdx); });
+    each(wbTabs, function (t, i) { t.classList.toggle('on', i === wbIdx); });
+  }
+  function wbStart() { if (wbTimer) { return; } wbTimer = window.setInterval(function () { showWb(wbIdx + 1); }, 1600); }
+  function wbStop() { if (wbTimer) { window.clearInterval(wbTimer); wbTimer = null; } }
+  each(wbTabs, function (t, i) { on(t, 'click', function () { showWb(i); wbPlaying = false; wbStop(); syncWbBtn(); }); });
+  function syncWbBtn() { if (wbPlayBtn) { wbPlayBtn.textContent = wbPlaying ? '暂停' : '播放'; } }
+  on(wbPlayBtn, 'click', function () { wbPlaying = !wbPlaying; if (wbPlaying) { wbStart(); } else { wbStop(); } syncWbBtn(); });
+  on(d, 'visibilitychange', function () { if (d.hidden) { wbStop(); } else if (wbPlaying) { wbStart(); } });
+  if (wbPlaying) { wbStart(); }
+
+  /* ---- 产品演示台：6 秒轮播 + 暂停/继续 ---- */
+  var stageTabs = d.querySelectorAll('.stage-tab');
+  var stagePanes = d.querySelectorAll('[data-stage-pane]');
+  var stageIdx = 0, stageTimer = null, stageTick = null, stagePlaying = !reduced;
+  var stagePlayBtn = d.getElementById('stagePlay');
+  var DURATION = 6000, elapsed = 0;
+  function fillProg(n) {
+    var pane = stagePanes[n];
+    if (!pane) { return; }
+    var bar = pane.querySelector('.prog b');
+    if (bar) { bar.style.width = '100%'; }
+  }
+  function resetProg(n) {
+    var pane = stagePanes[n];
+    if (!pane) { return; }
+    var bar = pane.querySelector('.prog b');
+    if (bar) { bar.style.width = '0'; }
+  }
+  function showStage(n) {
+    stageIdx = n % stagePanes.length;
+    elapsed = 0;
+    each(stagePanes, function (p, i) {
+      p.classList.toggle('on', i === stageIdx);
+      if (i === stageIdx) { resetProg(i); }
+      else { fillProg(0); var b = p.querySelector('.prog b'); if (b) { b.style.width = '0'; } }
+    });
+    each(stageTabs, function (t, i) { t.setAttribute('aria-selected', i === stageIdx ? 'true' : 'false'); });
+  }
+  function stageStart() {
+    if (stageTimer) { return; }
+    stageTimer = window.setInterval(function () { showStage(stageIdx + 1); }, DURATION);
+    stageTick = window.setInterval(function () {
+      elapsed += 100;
+      var pane = stagePanes[stageIdx];
+      var bar = pane && pane.querySelector('.prog b');
+      if (bar) { bar.style.width = Math.min(100, elapsed / DURATION * 100) + '%'; }
+    }, 100);
+  }
+  function stageStop() {
+    if (stageTimer) { window.clearInterval(stageTimer); stageTimer = null; }
+    if (stageTick) { window.clearInterval(stageTick); stageTick = null; }
+  }
+  each(stageTabs, function (t, i) {
+    on(t, 'click', function () { showStage(i); stagePlaying = false; stageStop(); syncStageBtn(); });
+  });
+  function syncStageBtn() { if (stagePlayBtn) { stagePlayBtn.textContent = stagePlaying ? '暂停' : '播放'; } }
+  on(stagePlayBtn, 'click', function () {
+    stagePlaying = !stagePlaying;
+    if (stagePlaying) { stageStart(); } else { stageStop(); }
+    syncStageBtn();
+  });
+  on(d, 'visibilitychange', function () { if (d.hidden) { stageStop(); } else if (stagePlaying) { stageStart(); } });
+  showStage(0);
+  if (stagePlaying) { stageStart(); }
+  stagePlayBtn.setAttribute('data-replay', '1');
+  stagePlayBtn.setAttribute('data-full', '0');
+
+  /* ---- 页签组（架构 / 功能，均手动切换） ---- */
+  function bindTabs(btnSel, paneAttr) {
+    var btns = d.querySelectorAll(btnSel);
+    each(btns, function (b, i) {
+      on(b, 'click', function () {
+        each(btns, function (x, j) {
+          x.classList.toggle('on', j === i);
+          x.setAttribute('aria-selected', j === i ? 'true' : 'false');
+        });
+        var panes = d.querySelectorAll('[' + paneAttr + ']');
+        each(panes, function (p, j) { p.classList.toggle('on', j === i); });
+      });
+    });
+  }
+  bindTabs('[data-arch]', 'data-arch-pane');
+  bindTabs('[data-feat]', 'data-feat-pane');
+
+  /* ---- 折叠组：同屏只开一项 ---- */
+  function singleOpen(sel) {
+    var items = d.querySelectorAll(sel);
+    each(items, function (item) {
+      on(item, 'toggle', function () {
+        if (item.open) { each(items, function (o) { if (o !== item) { o.open = false; } }); }
+      });
+    });
+  }
+  singleOpen('.hl-item');
+  singleOpen('.faq-item');
+
+  /* ---- 申请体验模态（与门户同字段同口径） ---- */
+  var applyMask = d.getElementById('applyMask');
+  function openApply() { if (applyMask) { applyMask.classList.add('show'); d.documentElement.style.overflow = 'hidden'; } }
+  function closeApply() { if (applyMask) { applyMask.classList.remove('show'); d.documentElement.style.overflow = ''; } }
+  each(d.querySelectorAll('[data-apply]'), function (b) { on(b, 'click', openApply); });
+  on(d.getElementById('applyClose'), 'click', closeApply);
+  on(applyMask, 'click', function (e) { if (e.target === applyMask) { closeApply(); } });
+  on(d.getElementById('apSubmit'), 'click', function () {
+    var tip = d.getElementById('apTip');
+    var name = (d.getElementById('apName').value || '').trim();
+    var mobile = (d.getElementById('apMobile').value || '').trim();
+    var company = (d.getElementById('apCompany').value || '').trim();
+    var industry = d.getElementById('apIndustry').value === '请选择' ? '' : d.getElementById('apIndustry').value;
+    var scale = d.getElementById('apScale').value === '请选择' ? '' : d.getElementById('apScale').value;
+    var summary = '【数据中台系统】' + (d.getElementById('apSummary').value || '').trim();
+    function fail(msg) { if (tip) { tip.textContent = msg; } }
+    if (!name || !mobile || !company) { fail('请填写姓名、手机号与公司名称'); return; }
+    var payload = { name: name, mobile: mobile, company: company, industry: industry, scale: scale, summary: summary };
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'http://sopia.cc/prod-api/api/lc/data-service/visitor_lc_sqsy_submit', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('X-App-Id', 'kxltki');
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) { return; }
+      var ok = false;
+      try { ok = JSON.parse(xhr.responseText).code === 200; } catch (err) { ok = false; }
+      if (ok) {
+        if (tip) { tip.textContent = '您的申请已提交，工作人员会尽快和您联系'; }
+        d.getElementById('apName').value = '';
+        d.getElementById('apMobile').value = '';
+        d.getElementById('apCompany').value = '';
+        d.getElementById('apIndustry').value = '请选择';
+        d.getElementById('apScale').value = '请选择';
+        d.getElementById('apSummary').value = '';
+        window.setTimeout(closeApply, 1800);
+      } else {
+        fail('提交失败，请稍后重试或致电 010-60935298 / 4006630810');
+      }
+    };
+    xhr.send(JSON.stringify(payload));
+  });
+}());
+</script>
+</body>
+</html>

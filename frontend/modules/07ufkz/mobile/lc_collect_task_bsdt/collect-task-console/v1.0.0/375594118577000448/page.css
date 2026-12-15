@@ -1,0 +1,55 @@
+
+.collect-task-console-m[data-v-c475cc56] {
+  --fc-primary: #1B5FA8;
+  --fc-deep: #0B2A52;
+  --fc-light: #7FB6E8;
+  --fc-bg: #F5F8FC;
+  --fc-line: #E3ECF7;
+  --fc-text: #06122A;
+  --fc-sub: #5B6B82;
+  --fc-success: #2E9E5B;
+  --fc-warning: #D98A1F;
+  --fc-danger: #C24B4B;
+  min-height: 100vh;
+  background: var(--fc-bg);
+  padding-bottom: 84px;
+  overflow-x: hidden;
+}
+.m-summary[data-v-c475cc56] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px; background: linear-gradient(135deg, var(--fc-deep), var(--fc-primary));
+}
+.m-summary__item[data-v-c475cc56] { display: flex; flex-direction: column; align-items: center; color: #fff;
+}
+.m-summary__value[data-v-c475cc56] { font-size: 20px; font-weight: 700;
+}
+.m-summary__value.is-success[data-v-c475cc56] { color: #8FE3B0;
+}
+.m-summary__value.is-danger[data-v-c475cc56] { color: #FFB3B3;
+}
+.m-summary__value.is-muted[data-v-c475cc56] { color: #C9D6E6;
+}
+.m-summary__label[data-v-c475cc56] { font-size: 11px; color: #D7E6F7; margin-top: 2px;
+}
+.m-tag[data-v-c475cc56] { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px;
+}
+.m-tag.is-success[data-v-c475cc56] { color: var(--fc-success); background: rgba(46, 158, 91, .12);
+}
+.m-tag.is-warning[data-v-c475cc56] { color: var(--fc-warning); background: rgba(217, 138, 31, .14);
+}
+.m-tag.is-danger[data-v-c475cc56] { color: var(--fc-danger); background: rgba(194, 75, 75, .12);
+}
+.m-tag.is-muted[data-v-c475cc56] { color: var(--fc-sub); background: rgba(91, 107, 130, .12);
+}
+.m-pager[data-v-c475cc56] { padding: 12px;
+}
+.m-actions[data-v-c475cc56] { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: #fff; border-top: 1px solid var(--fc-line);
+}
+.m-error[data-v-c475cc56] { padding: 24px 16px; text-align: center; color: var(--fc-danger); font-size: 13px;
+}
+.m-loading[data-v-c475cc56] { display: block; text-align: center; padding: 24px 0;
+}
+.m-popup[data-v-c475cc56] { padding: 16px;
+}
+.m-popup__title[data-v-c475cc56] { font-size: 16px; font-weight: 600; color: var(--fc-text); margin-bottom: 12px;
+}
+.m-popup__tip[data-v-c475cc56] { font-size: 12px; color: var(--fc-sub); margin: 10px 0 14px; line-height: 1.6;
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.1",
+  "systemName": "数据中台系统",
+  "systemKey": "07ufkz",
+  "appId": "375576480144560128",
+  "projectName": "数据中台系统",
+  "projectUrl": "https://gitee.com/ccunc-hdd/07ufkz",
+  "repoUrl": "https://gitee.com/ccunc-hdd/07ufkz.git",
+  "sourceProject": "https://gitee.com/ccunc-hdd/AIcode",
+  "sourceProjectUrl": "https://gitee.com/ccunc-hdd/AIcode",
+  "sourceBranch": "dev",
+  "defaultBranch": "master",
+  "branch": "master",
+  "projectFolder": "07ufkz",
+  "version": "1.0.0",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "releaseTime": "2026-12-16 00:17:40",
+  "provider": "苏柏亚智能科技",
+  "industry": "零售业（高端厨具直营+商场联营，大中华区）",
+  "summary": "AI 原生数据中台，联营结算快三天：采集、加工、利用一体",
+  "description": "数据中台系统：面向法国高端厨具品牌大中华区业务的零售旁路数据中台，覆盖大陆70余家联营门店与港台澳渠道，不替换Navision、Cegid POS、D365 CRM等上游系统，旁路只读抽取。系统含数据采集、数据加工、数据利用3个子系统12个模块，打通四渠道登录采集与OCR复核、DAG流程编排、L1-L4分级脱敏与五维质量统计、五类经营看板与智能问数；9个智能体按口径问答、结构核对、质检拦截、生成与办理四类伴随页面取数、对账与出件，关键动作人工确认。出境报表每列带分级脱敏记录与审批留痕，联营结算差异三天对清。基于慧点点低代码底座+AI工作台+AI中台，零代码可配置、套件可复用。本仓库只含应用包，需与 ccunc-hdd/AIcode 的 dev 分支合并后运行。产品页：http://sopia.cc/libs/07ufkz/index.html",
+  "credentials": {
+    "sanitized": true,
+    "report": "凭证清理报告.json",
+    "placeholders": {
+      "apiKey": "MOCK_API_KEY_PLACEHOLDER",
+      "dbPassword": "MOCK_DB_PASSWORD_PLACEHOLDER",
+      "shareToken": "MOCK_SHARE_TOKEN_PLACEHOLDER",
+      "userPassword": "MOCK_USER_PASSWORD_PLACEHOLDER",
+      "initPassword": "MOCK_INIT_PASSWORD_PLACEHOLDER",
+      "mcpSecret": "MOCK_MCP_SECRET_PLACEHOLDER",
+      "smsAccount": "MOCK_SMS_ACCOUNT",
+      "smsPassword": "MOCK_SMS_PASSWORD",
+      "credential": "MOCK_CREDENTIAL_PLACEHOLDER"
+    },
+    "note": "MOCK_*（含短信平台账号/密码）均为模拟占位符，不是真实可用凭证；SQL 中占位符附近已加注释，部署时必须替换为真实配置。"
+  },
+  "database": {
+    "file": "database/07ufkz.sql",
+    "databaseName": "db_07ufkz",
+    "charset": "utf8mb4"
+  },
+  "frontend": {
+    "modules": "frontend/modules/07ufkz",
+    "landing": "frontend/landing/07ufkz"
+  },
+  "urls": {
+    "company": "http://www.ccunc.com/",
+    "project": "https://gitee.com/ccunc-hdd/07ufkz",
+    "landingPc": "http://sopia.cc/libs/07ufkz/index.html",
+    "landingMobile": "http://sopia.cc/libs/07ufkz/index_m.html",
+    "appMarket": "http://sopia.cc/app/kxltki/portal/dynamic/lc_yysc/visitor-yysc",
+    "suiteMarket": "http://sopia.cc/app/kxltki/portal/dynamic/lc_tjsc/visitor-tjsc",
+    "sourceProject": "https://gitee.com/ccunc-hdd/AIcode",
+    "repo": "https://gitee.com/ccunc-hdd/07ufkz.git"
+  },
+  "deployment": {
+    "requires": [
+      "AIcode 开源平台 dev 分支源码",
+      "本应用项目 07ufkz"
+    ],
+    "mergeCommand": "git checkout dev && git remote add app https://gitee.com/ccunc-hdd/07ufkz.git && git fetch app && git read-tree --prefix=07ufkz/ -u app/master",
+    "importCommand": "mysql -u root -p db_07ufkz < 07ufkz/database/07ufkz.sql",
+    "frontendCopy": "cp -r 07ufkz/frontend/modules/07ufkz huidiandian-ui/public/modules/"
+  }
+}
